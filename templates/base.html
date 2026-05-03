@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% block title %}FaceNet AI{% endblock %} | Smart Attendance System</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"/>
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+  <!-- Cursor -->
+ <!-- <div class="cursor-dot"></div>
+<div class="cursor-ring"></div> -->
+
+  <!-- Background -->
+  <div class="grid-bg"></div>
+  <canvas id="particle-canvas"></canvas>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <a href="/" class="nav-brand glitch">FACE<span>NET</span> AI</a>
+    <ul class="nav-links">
+      <li><a href="/">Home</a></li>
+      <li><a href="/register">Register</a></li>
+      <li><a href="/recognize">Live Detect</a></li>
+      <li><a href="/attendance">Attendance</a></li>
+      <li><a href="/report">Reports</a></li>
+      {% if session.get('admin') %}
+        <li><a href="/logout">Logout</a></li>
+      {% else %}
+        <li><a href="/login">Admin</a></li>
+      {% endif %}
+    </ul>
+  </nav>
+
+  <!-- Main Content -->
+  <div class="page-wrapper page-enter">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div style="position:fixed;top:80px;right:20px;z-index:5000;max-width:360px">
+          {% for cat, msg in messages %}
+            <div class="alert alert-{{ cat }} flash-msg" style="margin-bottom:8px">
+              {% if cat == 'success' %}✓{% elif cat == 'danger' %}✕{% else %}ℹ{% endif %}
+              {{ msg }}
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </div>
+
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

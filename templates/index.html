@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<!-- ── Hero Section ── -->
+<section class="hero">
+  <div class="hero-badge">◈ AI-POWERED SECURITY SYSTEM V2.0</div>
+
+  <!-- 3D Scanner Visual -->
+  <div class="scanner-3d">
+    <div class="scanner-ring"></div>
+    <div class="scanner-ring-2"></div>
+    <div class="scanner-cube">
+      <div class="scanner-face">
+        <span class="face-icon">🤖</span>
+      </div>
+    </div>
+  </div>
+
+  <h1 class="hero-title">
+    <span class="line1">SMART ATTENDANCE</span>
+    <span class="line2">RECOGNITION</span>
+  </h1>
+  <p class="hero-subtitle">
+    Real-time face detection & recognition system powered by OpenCV and deep learning.
+    Auto-marks attendance, logs unknown faces, and generates intelligent reports.
+  </p>
+
+  <div class="btn-group">
+    <a href="/recognize" class="btn btn-primary">⚡ Start Recognition</a>
+    <a href="/register" class="btn btn-outline">+ Register Face</a>
+  </div>
+
+  <!-- Live Stats Bar -->
+  <div style="display:flex;gap:32px;margin-top:64px;flex-wrap:wrap;justify-content:center">
+    {% for item in [
+      ('TODAY', stats.today | default(0), 'Attendances'),
+      ('TOTAL', stats.total | default(0), 'Registered'),
+      ('UNKNOWN', stats.unknown | default(0), 'Alerts Today')
+    ] %}
+    <div style="text-align:center">
+      <div style="font-family:'Share Tech Mono',monospace;font-size:.65rem;color:var(--magenta);letter-spacing:3px">{{ item[0] }}</div>
+      <div class="stat-number" data-count="{{ item[1] }}" style="font-size:2.2rem">{{ item[1] }}</div>
+      <div style="font-size:.85rem;color:var(--text-secondary)">{{ item[2] }}</div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- ── Divider ── -->
+<div style="text-align:center;padding:20px 0">
+  <div style="display:inline-flex;align-items:center;gap:16px;color:var(--border)">
+    <div style="width:80px;height:1px;background:var(--border)"></div>
+    <span style="font-family:'Share Tech Mono',monospace;font-size:.7rem;color:var(--cyan);letter-spacing:3px">CORE FEATURES</span>
+    <div style="width:80px;height:1px;background:var(--border)"></div>
+  </div>
+</div>
+
+<!-- ── Features ── -->
+<section class="features-section">
+  <h2 class="section-title">System Capabilities</h2>
+  <p class="section-sub">Enterprise-grade features packed in a lightweight, modern interface</p>
+
+  <div class="features-grid stagger">
+    {% for feat in [
+      ('🎯', 'Real-Time Detection', 'Live webcam face detection with millisecond response using OpenCV Haar cascades + dlib landmarks.'),
+      ('🔐', 'Unknown Face Alert', 'Automatically flags and logs unrecognized faces with timestamp for security review.'),
+      ('✅', 'Auto Attendance', 'One-click recognition marks attendance with date, time and prevents duplicate entries.'),
+      ('📊', 'Smart Reports', 'Generate PDF/CSV attendance reports with daily, weekly, or custom date range filters.'),
+      ('🛡️', 'Admin Dashboard', 'Secure admin panel to manage students, view logs, and configure system settings.'),
+      ('🔍', 'Search & Filter', 'Advanced filtering by name, ID, department, date range with instant live search.')
+    ] %}
+    <div class="card feature-card">
+      <span class="feature-icon">{{ feat[0] }}</span>
+      <div class="feature-title">{{ feat[1] }}</div>
+      <div class="feature-desc">{{ feat[2] }}</div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- ── Flow Diagram ── -->
+<section class="features-section" style="padding-top:0">
+  <h2 class="section-title">How It Works</h2>
+  <p class="section-sub">Recognition pipeline in 6 intelligent steps</p>
+
+  <div style="display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:0;padding:40px 0">
+    {% for step in [
+      ('📷','Capture','Camera / Image Input'),
+      ('🔍','Detect','OpenCV Face Detect'),
+      ('✂️','Extract','Crop & Resize'),
+      ('🧬','Encode','Feature Extraction'),
+      ('⚖️','Match','Database Compare'),
+      ('✅','Mark','Attendance Saved')
+    ] %}
+    <div style="display:flex;align-items:center">
+      <div style="text-align:center;padding:20px 24px">
+        <div style="width:72px;height:72px;border:2px solid var(--cyan);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.8rem;margin:0 auto 10px;background:var(--cyan-dim);box-shadow:0 0 20px rgba(0,245,255,.2)">{{ step[0] }}</div>
+        <div style="font-family:'Orbitron',sans-serif;font-size:.7rem;color:var(--cyan);letter-spacing:1px">{{ step[1] }}</div>
+        <div style="font-size:.8rem;color:var(--text-secondary);margin-top:4px;max-width:80px">{{ step[2] }}</div>
+      </div>
+      {% if not loop.last %}
+      <div style="color:var(--cyan);font-size:1.5rem;opacity:.5;margin:0 -8px">→</div>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- ── CTA ── -->
+<section style="text-align:center;padding:60px 20px 100px">
+  <div class="card" style="max-width:600px;margin:0 auto;padding:48px 40px">
+    <div style="font-size:3rem;margin-bottom:16px">🚀</div>
+    <h3 style="font-family:'Orbitron',sans-serif;font-size:1.4rem;color:var(--text-primary);margin-bottom:12px">Ready to Get Started?</h3>
+    <p style="color:var(--text-secondary);margin-bottom:32px">Register your first face and experience AI-powered attendance tracking.</p>
+    <div class="btn-group">
+      <a href="/login" class="btn btn-primary">Admin Login</a>
+      <a href="/attendance" class="btn btn-outline">View Logs</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

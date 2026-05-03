@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% block title %}Live Recognition{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="page-tag">◈ REAL-TIME DETECTION</div>
+  <h1 class="page-title">Live <span>Face Recognition</span></h1>
+  <p style="color:var(--text-secondary)">Point camera at any registered face to auto-mark attendance</p>
+</div>
+
+<div id="rec-alert"></div>
+
+<div class="recognition-layout">
+  <!-- LEFT: Camera Feed -->
+  <div>
+    <div class="webcam-wrapper" style="aspect-ratio:16/9">
+      <video id="liveVideo" autoplay playsinline muted></video>
+      <div class="webcam-overlay">
+        <div class="corner tl"></div>
+        <div class="corner tr"></div>
+        <div class="corner bl"></div>
+        <div class="corner br"></div>
+        <div class="scan-bar"></div>
+        <!-- Live clock overlay -->
+        <div style="position:absolute;top:12px;left:12px;font-family:'Share Tech Mono',monospace;font-size:.75rem;color:var(--cyan);background:rgba(0,0,0,.5);padding:4px 10px;border-radius:4px">
+          <span id="live-clock">00:00:00</span>
+        </div>
+        <!-- Status indicator -->
+        <div style="position:absolute;top:12px;right:12px;display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.5);padding:4px 10px;border-radius:4px">
+          <span id="cam-dot" style="width:8px;height:8px;border-radius:50%;background:var(--red);display:inline-block"></span>
+          <span style="font-family:'Share Tech Mono',monospace;font-size:.7rem;color:var(--text-secondary)" id="cam-status">OFFLINE</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Controls -->
+    <div class="btn-group" style="margin-top:16px;justify-content:flex-start">
+      <button id="startRecBtn" class="btn btn-primary">▶ Start Camera</button>
+      <button id="stopRecBtn" class="btn btn-danger" style="display:none">■ Stop</button>
+      <button class="btn btn-outline" onclick="location.reload()">↺ Reset</button>
+    </div>
+  </div>
+
+  <!-- RIGHT: Result Panel -->
+  <div>
+    <div class="card detection-result">
+      <div>
+        <div class="result-badge waiting" id="result-badge">◌ WAITING FOR FACE</div>
+      </div>
+      <div class="result-name" id="result-name">—</div>
+      <div class="result-id" id="result-id">ID: —</div>
+      <div class="result-time" id="result-time">Scan camera to begin</div>
+
+      <!-- Confidence -->
+      <div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+          <span style="font-family:'Share Tech Mono',monospace;font-size:.7rem;color:var(--text-secondary)">MATCH CONFIDENCE</span>
+          <span style="font-family:'Share Tech Mono',monospace;font-size:.7rem;color:var(--cyan)" id="conf-pct">0%</span>
+        </div>
+        <div class="confidence-bar">
+          <div class="confidence-fill" id="conf-fill" style="width:0%"></div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- Today's stats -->
+      <div>
+        <div style="font-family:'Orbitron',sans-serif;font-size:.7rem;color:var(--cyan);letter-spacing:2px;margin-bottom:12px">TODAY'S STATS</div>
+        {% for row in [
+          ("Today's Count", stats.today | default(0), "today-count"),
+          ("Registered Faces", stats.total | default(0), "total-count"),
+          ("Unknown Alerts", stats.unknown | default(0), "unknown-count")
+        ] %}
+        <div class="stat-row">
+          <span class="stat-label">{{ row[0] }}</span>
+          <span class="stat-val" id="{{ row[2] }}">{{ row[1] }}</span>
+        </div>
+        {% endfor %}
+      </div>
+
+      <div class="divider"></div>
+      <a href="/attendance" class="btn btn-outline" style="width:100%;justify-content:center;font-size:.75rem">
+        📋 View Attendance Log
+      </a>
+    </div>
+
+    <!-- Recent Detections -->
+    <div class="card" style="margin-top:20px;padding:24px">
+      <div style="font-family:'Orbitron',sans-serif;font-size:.7rem;color:var(--cyan);letter-spacing:2px;margin-bottom:16px">RECENT DETECTIONS</div>
+      <div id="recent-log" style="display:flex;flex-direction:column;gap:8px">
+        {% if recent_logs %}
+          {% for log in recent_logs[:5] %}
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(0,245,255,.06)">
+            <div>
+              <div style="font-size:.9rem;color:var(--text-primary)">{{ log.name }}</div>
+              <div style="font-family:'Share Tech Mono',monospace;font-size:.65rem;color:var(--text-secondary)">{{ log.time }}</div>
+            </div>
+            <span class="badge badge-present">PRESENT</span>
+          </div>
+          {% endfor %}
+        {% else %}
+          <div style="color:var(--text-secondary);font-size:.9rem;text-align:center;padding:16px 0">No recent detections</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const startBtn = document.getElementById('startRecBtn');
+const stopBtn  = document.getElementById('stopRecBtn');
+const camDot   = document.getElementById('cam-dot');
+const camStatus = document.getElementById('cam-status');
+const confPct   = document.getElementById('conf-pct');
+
+if (startBtn) {
+  startBtn.addEventListener('click', () => {
+    camDot.style.background = 'var(--green)';
+    camStatus.textContent   = 'LIVE';
+  });
+}
+if (stopBtn) {
+  stopBtn.addEventListener('click', () => {
+    camDot.style.background = 'var(--red)';
+    camStatus.textContent   = 'OFFLINE';
+  });
+}
+// Sync confidence % text
+const fillEl = document.getElementById('conf-fill');
+if (fillEl && confPct) {
+  const obs = new MutationObserver(() => {
+    confPct.textContent = fillEl.style.width || '0%';
+  });
+  obs.observe(fillEl, { attributes: true, attributeFilter: ['style'] });
+}
+</script>
+{% endblock %}

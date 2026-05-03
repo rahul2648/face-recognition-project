@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Admin Login{% endblock %}
+
+{% block content %}
+<div class="login-container">
+  <div class="card login-card">
+    <div class="login-logo">
+      <span class="logo-icon">🔐</span>
+      <h2>ADMIN ACCESS</h2>
+      <p style="color:var(--text-secondary);font-size:.9rem;margin-top:8px;font-family:'Share Tech Mono',monospace">AUTHENTICATION REQUIRED</p>
+    </div>
+
+    {% if error %}
+    <div class="alert alert-danger">✕ {{ error }}</div>
+    {% endif %}
+
+    <form method="POST" action="/login">
+      <div class="form-group">
+        <label class="form-label" for="username">Username</label>
+        <input class="form-control" type="text" id="username" name="username"
+               placeholder="Enter admin username" required autocomplete="off"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="password">Password</label>
+        <input class="form-control" type="password" id="password" name="password"
+               placeholder="••••••••" required/>
+      </div>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:28px">
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--text-secondary);font-size:.9rem">
+          <input type="checkbox" style="accent-color:var(--cyan)"/> Remember me
+        </label>
+        <a href="#" style="color:var(--cyan);font-size:.85rem;text-decoration:none">Forgot password?</a>
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center">
+        🔓 AUTHENTICATE
+      </button>
+    </form>
+
+    <div class="divider"></div>
+    <p style="text-align:center;color:var(--text-secondary);font-size:.85rem">
+      <span style="font-family:'Share Tech Mono',monospace;color:var(--cyan)">default:</span>
+      admin / admin123
+    </p>
+  </div>
+</div>
+
+<!-- Animated background circles -->
+<div style="position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden">
+  {% for i in range(3) %}
+  <div style="position:absolute;border-radius:50%;border:1px solid rgba(0,245,255,.06);
+              width:{{ 300 + i*200 }}px;height:{{ 300 + i*200 }}px;
+              top:50%;left:50%;transform:translate(-50%,-50%);
+              animation:ring-spin {{ 8 + i*4 }}s linear infinite{{ ' reverse' if i%2 else '' }}">
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.querySelector('form').addEventListener('submit', function(e) {
+  const btn = this.querySelector('button[type=submit]');
+  btn.innerHTML = '⟳ VERIFYING...';
+  btn.disabled = true;
+  setTimeout(() => {
+    btn.innerHTML = '🔓 AUTHENTICATE';
+    btn.disabled = false;
+  }, 3000);
+});
+</script>
+{% endblock %}

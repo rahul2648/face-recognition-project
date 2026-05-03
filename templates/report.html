@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="page-tag">◈ ANALYTICS & REPORTS</div>
+  <h1 class="page-title">Attendance <span>Reports</span></h1>
+  <p style="color:var(--text-secondary)">Visual analytics and export tools</p>
+</div>
+
+<div class="content-section">
+  <!-- Summary Cards -->
+  <div class="stats-cards stagger">
+    {% for s in [
+      ('ATTENDANCE RATE', (stats.rate | default(0)), '%', 'var(--green)'),
+      ('PRESENT TODAY',   (stats.today | default(0)), '', 'var(--cyan)'),
+      ('UNKNOWN FACES',   (stats.unknown | default(0)), '', 'var(--gold)'),
+      ('TOTAL ENROLLED',  (stats.total | default(0)), '', 'var(--magenta)')
+    ] %}
+    <div class="card stat-card">
+      <span class="stat-number" data-count="{{ s[1] }}" style="color:{{ s[3] }}">{{ s[1] }}{{ s[2] }}</span>
+      <span class="stat-card-label">{{ s[0] }}</span>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 300px;gap:24px;margin-bottom:32px">
+    <!-- Bar Chart -->
+    <div class="card chart-wrapper">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <div style="font-family:'Orbitron',sans-serif;font-size:.8rem;color:var(--cyan);letter-spacing:2px">WEEKLY ATTENDANCE</div>
+        <select class="form-control" style="width:auto;padding:6px 12px;font-size:.8rem">
+          <option>This Week</option>
+          <option>Last Week</option>
+          <option>This Month</option>
+        </select>
+      </div>
+      <p style="color:var(--text-secondary);font-size:.85rem;margin-bottom:20px">Daily attendance count for the selected period</p>
+
+      <!-- Chart bars -->
+      <div id="attendance-chart" style="display:flex;align-items:flex-end;gap:8px;height:160px;padding-bottom:28px">
+        {% set days = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'] %}
+        {% set vals = chart_data | default([42, 38, 45, 41, 37, 20, 5]) %}
+{% set max_val = vals | max %}
+{% if max_val == 0 %}
+  {% set max_val = 1 %}
+{% endif %}
+        {% set vals = chart_data | default([42, 38, 45, 41, 37, 20, 5]) %}
+        {% set max_val = vals | max %}
+{% if max_val == 0 %}
+  {% set max_val = 1 %}
+{% endif %}
+        {% for i in range(7) %}
+        <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%">
+          <div style="font-family:'Share Tech Mono',monospace;font-size:.65rem;color:var(--cyan)">{{ vals[i] }}</div>
+          <div style="flex:1;width:100%;display:flex;align-items:flex-end">
+            <div style="width:100%;height:{{ (vals[i] / max_val * 100)|round }}%;min-height:4px;
+                        background:linear-gradient(to top,var(--cyan),rgba(0,245,255,.3));
+                        border-radius:4px 4px 0 0;
+                        box-shadow:0 0 10px rgba(0,245,255,.3);
+                        transition:height .8s ease {{ i*0.1 }}s">
+            </div>
+          </div>
+          <div style="font-size:.65rem;color:var(--text-secondary)">{{ days[i] }}</div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Donut Progress -->
+    <div class="card" style="padding:28px;text-align:center">
+      <div style="font-family:'Orbitron',sans-serif;font-size:.8rem;color:var(--cyan);letter-spacing:2px;margin-bottom:20px">OVERALL RATE</div>
+      <svg viewBox="0 0 140 140" width="140" height="140" style="overflow:visible;transform:rotate(-90deg)">
+        <circle cx="70" cy="70" r="65" fill="none" stroke="rgba(0,245,255,.1)" stroke-width="10"/>
+        <circle cx="70" cy="70" r="65" fill="none" stroke="var(--cyan)" stroke-width="10"
+                stroke-linecap="round"
+                stroke-dasharray="408"
+                stroke-dashoffset="{{ 408 * (1 - (stats.rate | default(78)) / 100) }}"
+                style="filter:drop-shadow(0 0 6px var(--cyan));transition:stroke-dashoffset 1.5s ease"/>
+      </svg>
+      <div style="margin-top:16px">
+        <div style="font-family:'Orbitron',sans-serif;font-size:2.5rem;font-weight:900;color:var(--cyan);text-shadow:var(--cyan-glow)">{{ stats.rate | default(78) }}%</div>
+        <div style="color:var(--text-secondary);font-size:.85rem">Attendance Rate</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Export Section -->
+  <div class="card" style="padding:32px;margin-bottom:32px">
+    <div style="font-family:'Orbitron',sans-serif;font-size:.9rem;color:var(--cyan);letter-spacing:2px;margin-bottom:24px">📤 EXPORT REPORTS</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px">
+      {% for exp in [
+        ('📥', 'CSV Export', 'Full attendance data as spreadsheet', '/export/csv', 'btn-outline'),
+        ('📄', 'PDF Report', 'Formatted report with charts', '/export/pdf', 'btn-outline'),
+        ('📊', 'Excel Report', 'Detailed Excel workbook', '/export/excel', 'btn-outline'),
+      ] %}
+      <div class="card" style="padding:20px;text-align:center">
+        <div style="font-size:2rem;margin-bottom:10px">{{ exp[0] }}</div>
+        <div style="font-family:'Orbitron',sans-serif;font-size:.8rem;color:var(--text-primary);margin-bottom:6px">{{ exp[1] }}</div>
+        <div style="color:var(--text-secondary);font-size:.8rem;margin-bottom:16px">{{ exp[2] }}</div>
+        <a href="{{ exp[3] }}" class="btn {{ exp[4] }}" style="padding:10px 20px;font-size:.75rem;width:100%;justify-content:center">Download</a>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Date Range Filter -->
+  <div class="card" style="padding:24px">
+    <div style="font-family:'Orbitron',sans-serif;font-size:.8rem;color:var(--cyan);letter-spacing:2px;margin-bottom:20px">🔍 CUSTOM REPORT</div>
+    <form action="/report" method="GET">
+      <div class="filter-bar">
+        <div class="form-group">
+          <label class="form-label">From Date</label>
+          <input class="form-control" type="date" name="from" value="{{ request.args.get('from','') }}"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">To Date</label>
+          <input class="form-control" type="date" name="to" value="{{ request.args.get('to','') }}"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Department</label>
+          <select class="form-control" name="dept">
+            <option value="">All</option>
+            <option>Computer Science</option>
+            <option>Information Technology</option>
+            <option>Electronics</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary" style="align-self:flex-end">Generate Report</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

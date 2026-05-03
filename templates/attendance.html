@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% block title %}Attendance Log{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="page-tag">◈ ATTENDANCE RECORDS</div>
+  <h1 class="page-title">Attendance <span>Log</span></h1>
+  <p style="color:var(--text-secondary)">Complete attendance history with filters and export</p>
+</div>
+
+<div class="content-section">
+  <!-- Stats Cards -->
+  <div class="stats-cards stagger">
+    {% for s in [
+      ('TODAY', stats.today | default(0), '✅'),
+      ('THIS WEEK', stats.week | default(0), '📅'),
+      ('TOTAL', stats.total | default(0), '📊'),
+      ('UNKNOWN ALERTS', stats.unknown | default(0), '⚠️')
+    ] %}
+    <div class="card stat-card">
+      <span style="font-size:1.8rem">{{ s[2] }}</span>
+      <span class="stat-number" data-count="{{ s[1] }}">{{ s[1] }}</span>
+      <span class="stat-card-label">{{ s[0] }}</span>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- Filter Bar -->
+  <div class="card" style="padding:24px;margin-bottom:28px">
+    <div class="filter-bar">
+      <div class="form-group">
+        <label class="form-label">Search Name / ID</label>
+        <input class="form-control" type="text" id="searchInput" placeholder="Search..."/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">From Date</label>
+        <input class="form-control" type="date" id="dateFrom" name="date_from" value="{{ request.args.get('date_from','') }}"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">To Date</label>
+        <input class="form-control" type="date" id="dateTo" name="date_to" value="{{ request.args.get('date_to','') }}"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Department</label>
+        <select class="form-control" id="deptFilter">
+          <option value="">All Departments</option>
+          <option>Computer Science</option>
+          <option>Information Technology</option>
+          <option>Electronics</option>
+          <option>Mechanical</option>
+          <option>Civil</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Status</label>
+        <select class="form-control" id="statusFilter">
+          <option value="">All Status</option>
+          <option value="PRESENT">Present</option>
+          <option value="UNKNOWN">Unknown</option>
+        </select>
+      </div>
+      <div style="display:flex;gap:8px;align-items:flex-end">
+        <button class="btn btn-primary" onclick="applyFilters()" style="padding:14px 20px">🔍 Filter</button>
+        <button class="btn btn-outline" onclick="clearFilters()" style="padding:14px 16px">↺</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Export Buttons -->
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:12px">
+    <div style="font-family:'Share Tech Mono',monospace;font-size:.8rem;color:var(--text-secondary)">
+      Showing <span id="row-count">{{ logs|length }}</span> records
+    </div>
+    <div style="display:flex;gap:10px">
+      <a href="/export/csv" class="btn btn-outline" style="padding:10px 20px;font-size:.75rem">📥 Export CSV</a>
+      <a href="/export/pdf" class="btn btn-outline" style="padding:10px 20px;font-size:.75rem">📄 Export PDF</a>
+    </div>
+  </div>
+
+  <!-- Table -->
+  <div class="card">
+    <div class="table-wrapper">
+      <table id="attendance-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Name</th>
+            <th>Student ID</th>
+            <th>Department</th>
+            <th>Date</th>
+            <th>Time</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% if logs %}
+            {% for log in logs %}
+            <tr>
+              <td style="color:var(--cyan);font-family:'Share Tech Mono',monospace;font-size:.8rem">{{ loop.index }}</td>
+              <td style="color:var(--text-primary);font-weight:600">{{ log.name }}</td>
+              <td style="font-family:'Share Tech Mono',monospace;font-size:.85rem">{{ log.student_id }}</td>
+              <td>{{ log.department | default('—') }}</td>
+              <td>{{ log.date }}</td>
+              <td style="font-family:'Share Tech Mono',monospace;font-size:.85rem">{{ log.time }}</td>
+              <td>
+                {% if log.status == 'PRESENT' %}
+                  <span class="badge badge-present">● PRESENT</span>
+                {% elif log.status == 'UNKNOWN' %}
+                  <span class="badge badge-unknown">⚠ UNKNOWN</span>
+                {% else %}
+                  <span class="badge badge-absent">✕ ABSENT</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          {% else %}
+            <tr>
+              <td colspan="7" style="text-align:center;padding:60px;color:var(--text-secondary)">
+                <div style="font-size:3rem;margin-bottom:12px">📭</div>
+                <div>No attendance records found</div>
+              </td>
+            </tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function applyFilters() {
+  const q    = document.getElementById('searchInput').value.toLowerCase();
+  const dept = document.getElementById('deptFilter').value.toLowerCase();
+  const stat = document.getElementById('statusFilter').value.toLowerCase();
+  let count  = 0;
+  document.querySelectorAll('#attendance-table tbody tr').forEach(row => {
+    const text   = row.textContent.toLowerCase();
+    const match  = (!q || text.includes(q)) &&
+                   (!dept || text.includes(dept)) &&
+                   (!stat || text.includes(stat));
+    row.style.display = match ? '' : 'none';
+    if (match) count++;
+  });
+  document.getElementById('row-count').textContent = count;
+}
+function clearFilters() {
+  ['searchInput','deptFilter','statusFilter'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  document.querySelectorAll('#attendance-table tbody tr').forEach(r => r.style.display = '');
+  document.getElementById('row-count').textContent = document.querySelectorAll('#attendance-table tbody tr').length;
+}
+</script>
+{% endblock %}

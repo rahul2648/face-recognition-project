@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}Register Face{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="page-tag">◈ BIOMETRIC ENROLLMENT</div>
+  <h1 class="page-title">Register <span>New Face</span></h1>
+  <p style="color:var(--text-secondary)">Capture 25 photos for accurate face recognition</p>
+</div>
+
+<div id="cam-alert"></div>
+
+<div class="register-layout">
+  <!-- LEFT: Webcam -->
+  <div>
+    <div class="webcam-wrapper">
+      <video id="videoFeed" autoplay playsinline muted></video>
+      <!-- Overlay corners and scan bar -->
+      <div class="webcam-overlay">
+        <div class="corner tl"></div>
+        <div class="corner tr"></div>
+        <div class="corner bl"></div>
+        <div class="corner br"></div>
+        <div class="scan-bar"></div>
+        <div class="capture-count">📸 <span id="photo-count">0/25</span></div>
+      </div>
+    </div>
+
+    <!-- Progress Bar -->
+    <div style="margin-top:16px">
+      <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+        <span style="font-family:'Share Tech Mono',monospace;font-size:.75rem;color:var(--cyan)">CAPTURE PROGRESS</span>
+        <span style="font-family:'Share Tech Mono',monospace;font-size:.75rem;color:var(--text-secondary)" id="prog-pct">0%</span>
+      </div>
+      <div style="height:4px;background:rgba(255,255,255,.1);border-radius:2px;overflow:hidden">
+        <div id="progress-bar" style="height:100%;width:0%;background:linear-gradient(90deg,var(--cyan),var(--green));border-radius:2px;transition:width .3s;box-shadow:0 0 10px var(--cyan)"></div>
+      </div>
+    </div>
+
+    <!-- Photo Thumbnails -->
+    <div id="photo-grid" class="photo-grid">
+      {% for i in range(25) %}
+      <div class="photo-thumb">{{ i+1 }}</div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- RIGHT: Form -->
+  <div class="card" style="padding:32px">
+    <h3 style="font-family:'Orbitron',sans-serif;font-size:1rem;color:var(--cyan);margin-bottom:28px;letter-spacing:2px">STUDENT / EMPLOYEE INFO</h3>
+
+    <div class="form-group">
+      <label class="form-label" for="reg-name">Full Name *</label>
+      <input class="form-control" type="text" id="reg-name" placeholder="e.g. Rahul Sharma" required/>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="reg-id">ID / Roll Number *</label>
+      <input class="form-control" type="text" id="reg-id" placeholder="e.g. CS2024001" required/>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="reg-dept">Department / Class *</label>
+      <select class="form-control" id="reg-dept">
+        <option value="">Select Department</option>
+        <option>Computer Science</option>
+        <option>Information Technology</option>
+        <option>Electronics</option>
+        <option>Mechanical</option>
+        <option>Civil</option>
+        <option>MBA</option>
+        <option>Other</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="reg-email">Email (optional)</label>
+      <input class="form-control" type="email" id="reg-email" placeholder="email@domain.com"/>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="btn-group" style="justify-content:flex-start;flex-direction:column;gap:12px">
+      <button id="startCamBtn" class="btn btn-outline" style="width:100%;justify-content:center">
+        📷 Start Camera
+      </button>
+      <button id="captureBtn" class="btn btn-primary" style="width:100%;justify-content:center;display:none" onclick="captureAndUpdate()">
+        ⚡ Capture Photo
+      </button>
+    </div>
+
+    <div class="alert alert-info" style="margin-top:20px">
+      ℹ Sit still, face the camera directly. Good lighting recommended.
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function captureAndUpdate() {
+  // Update progress bar
+  const total = 25;
+  const countEl = document.getElementById('photo-count');
+  const current = parseInt(countEl.textContent.split('/')[0]) + 1;
+  countEl.textContent = current + '/' + total;
+  const pct = Math.round((current/total)*100);
+  document.getElementById('progress-bar').style.width = pct + '%';
+  document.getElementById('prog-pct').textContent = pct + '%';
+}
+</script>
+{% endblock %}
