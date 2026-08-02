@@ -7,20 +7,16 @@ Real-time face detection & recognition system that auto-marks attendance, logs u
 ## 📸 Screenshots
 
 ### Home
-<img width="1920" alt="FaceNet AI home page" src="<img width="1548" height="784" alt="image" src="https://github.com/user-attachments/assets/22e4b00d-6b56-4190-bbbb-3add4c95ac5a" />
-" />
+<img width="1548" height="784" alt="FaceNet AI home page" src="https://github.com/user-attachments/assets/22e4b00d-6b56-4190-bbbb-3add4c95ac5a" />
 
 ### Register New Face
-<img width="1920" alt="Biometric enrollment - register new face" src="<img width="1182" height="1008" alt="image" src="https://github.com/user-attachments/assets/19b15f90-2dc0-4a14-a4fe-ecc75996579b" />
-" />
+<img width="1182" height="1008" alt="Biometric enrollment - register new face" src="https://github.com/user-attachments/assets/19b15f90-2dc0-4a14-a4fe-ecc75996579b" />
 
 ### Live Detect
-<img width="1920" alt="Live face detection screen" src="<img width="1552" height="784" alt="image" src="https://github.com/user-attachments/assets/a5e88bdf-088d-4fed-8abd-64df75d67808" />
-" />
+<img width="1552" height="784" alt="Live face detection screen" src="https://github.com/user-attachments/assets/a5e88bdf-088d-4fed-8abd-64df75d67808" />
 
 ### Attendance Log
-<img width="1920" alt="Attendance log with filters and export" src="<img width="1552" height="784" alt="image" src="https://github.com/user-attachments/assets/80a3a5c2-8ae0-4429-a199-99c0670a7acd" />
-" />
+<img width="1552" height="784" alt="Attendance log with filters and export" src="https://github.com/user-attachments/assets/80a3a5c2-8ae0-4429-a199-99c0670a7acd" />
 
 ## ✨ Features
 
